@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Impacto de IA na Saúde | Xertica.ai</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- Material Icons -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    
+    <!-- html2canvas Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" xintegrity="sha512-BNaRQnYJYiPSqHHDb58B0yaPfCu+Wgds8Gp/gU33kqBtgNS4tSPHuGibVocXFl+enL3ZeaNgGiDRUg3iGlrzkw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+    <style>
+        :root {
+            --brand-primary: #00C0FF;
+            --brand-accent: #FF00F3;
+            --text-strong: #1E1E1E;
+            --text-muted: #393232; 
+            --text-light: #F0F0F0;
+            --bg-page: #ffffff;
+            --bg-soft: #F6F8FA;
+            --bg-hero: #F9F8FF;
+            --bg-dark: #121212;
+            --stroke: #E6E8EB;
+            --font-heading: 'Space Mono', monospace;
+            --font-body: 'Roboto', sans-serif;
+            --space-xs: clamp(0.5rem, 1vw, 0.75rem);
+            --space-sm: clamp(1rem, 2vw, 1.25rem);
+            --space-md: clamp(1.5rem, 3vw, 2rem);
+            --space-lg: clamp(2.5rem, 5vw, 4rem);
+            --space-xl: clamp(4rem, 8vw, 6rem);
+            --border-radius-sm: 8px;
+            --border-radius-md: 16px;
+            --transition-fast: 0.3s ease-out;
+            --container-width: 900px;
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: var(--font-body);
+            background-color: var(--bg-hero);
+            background-image: 
+                radial-gradient(circle at 100% 0%, rgba(255, 0, 243, 0.1), transparent 40%),
+                radial-gradient(circle at 0% 100%, rgba(0, 192, 255, 0.1), transparent 40%),
+                repeating-linear-gradient(rgba(240, 238, 252, 0.5) 0, rgba(240, 238, 252, 0.5) 1px, transparent 1px, transparent 50px),
+                repeating-linear-gradient(to right, rgba(240, 238, 252, 0.5) 0, rgba(240, 238, 252, 0.5) 1px, transparent 1px, transparent 50px);
+            color: var(--text-muted);
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        
+        main {
+            flex-grow: 1;
+            display: flex;
+            align-items: flex-start; 
+            justify-content: center;
+            padding: var(--space-md) var(--space-md) var(--space-xl) var(--space-md);
+        }
+
+        h1, h2, h3, h4 {
+            font-family: var(--font-heading);
+            color: var(--text-strong);
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .container { width: 100%; max-width: var(--container-width); margin: 0 auto; }
+        
+        .site-header {
+            padding: var(--space-sm) 0;
+            width: 100%;
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+        }
+        .header-container {
+             width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 var(--space-md); 
+             display: flex; 
+             align-items: center; 
+             justify-content: center; 
+        }
+        .logo img { 
+            height: 30px; 
+            display: block; 
+            transform: translateY(3px);
+        } 
+
+        .calculator-card {
+            background-color: var(--bg-page);
+            border-radius: var(--border-radius-md);
+            padding: var(--space-lg);
+            border: 1px solid var(--stroke);
+            box-shadow: var(--shadow-lg);
+            text-align: center;
+        }
+
+        .calculator-card h1 {
+            font-size: clamp(1.8rem, 4vw, 2.5rem);
+            line-height: 1.2;
+            margin-bottom: var(--space-xs);
+        }
+
+        .calculator-card .subtitle {
+            font-size: clamp(1rem, 1.5vw, 1.1rem);
+            max-width: 60ch;
+            margin: 0 auto var(--space-lg) auto;
+        }
+        
+        .form-title {
+            font-family: var(--font-heading);
+            font-size: 1rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: var(--space-lg);
+        }
+
+        .input-grid {
+            display: grid;
+            /* Ajuste para 3 colunas em telas maiores, 1 em menores */
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); 
+            gap: var(--space-lg); 
+            margin-bottom: var(--space-lg);
+            text-align: left;
+        }
+        .input-group {
+            position: relative;
+        }
+        .input-group label {
+            font-weight: 700;
+            font-size: 0.9rem;
+            display: block;
+            margin-bottom: var(--space-xs);
+        }
+        .input-group .input-description {
+            font-size: 0.85rem;
+            font-weight: 400;
+            color: var(--text-muted);
+            margin-top: -5px; 
+            margin-bottom: 8px; 
+            line-height: 1.4;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border-radius: var(--border-radius-sm);
+            border: 2px solid var(--stroke);
+            font-size: 1rem;
+            transition: border-color var(--transition-fast);
+        }
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--brand-primary);
+        }
+
+        .btn-calculate {
+            display: inline-block;
+            padding: 1rem 2.5rem;
+            font-family: var(--font-heading);
+            font-weight: 700;
+            font-size: clamp(0.9rem, 1.2vw, 1rem);
+            text-transform: uppercase;
+            border-radius: 50px;
+            text-decoration: none;
+            color: white;
+            background: linear-gradient(90deg, var(--brand-primary), var(--brand-accent));
+            background-size: 200% auto;
+            border: none;
+            transition: all var(--transition-fast);
+            cursor: pointer;
+        }
+        .btn-calculate:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(0, 192, 255, 0.5);
+            background-position: right center;
+        }
+
+        #results-section {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.6s ease-out;
+            margin-top: var(--space-xl);
+            padding-top: var(--space-xl);
+            border-top: 1px solid var(--stroke);
+        }
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: var(--space-md);
+        }
+        
+        .btn-export {
+            display: flex;
+            align-items: center;
+            gap: var(--space-xs);
+            padding: 0.6rem 1.2rem;
+            font-family: var(--font-body);
+            font-weight: 700;
+            font-size: 0.9rem;
+            border-radius: 50px;
+            border: 1px solid var(--stroke);
+            background-color: var(--bg-soft);
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+        .btn-export:hover {
+            background-color: var(--stroke);
+            color: var(--text-strong);
+        }
+        
+        .results-grid {
+            display: grid;
+             /* Ajuste para 3 colunas em telas maiores */
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--space-md);
+            margin-top: var(--space-md);
+            margin-bottom: var(--space-xl);
+        }
+        .result-item {
+            background-color: var(--bg-soft);
+            padding: var(--space-md);
+            border-radius: var(--border-radius-sm);
+        }
+        .result-item .value {
+            font-family: var(--font-heading);
+            font-size: clamp(1.8rem, 4vw, 2.5rem);
+            line-height: 1;
+            font-weight: 700;
+            text-transform: uppercase;
+            background: linear-gradient(90deg, var(--brand-accent), var(--brand-primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .result-item .label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            display: block;
+            margin-bottom: var(--space-xs);
+        }
+        .result-item .description {
+            font-size: 0.85rem;
+            line-height: 1.5;
+            color: var(--text-muted);
+        }
+        
+        .capacity-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: var(--space-md);
+            font-size: 1rem;
+            box-shadow: var(--shadow-md);
+            border-radius: var(--border-radius-sm);
+            overflow: hidden;
+            text-align: left;
+        }
+        .capacity-table th, .capacity-table td {
+            padding: var(--space-md);
+        }
+        .capacity-table thead tr {
+            background: linear-gradient(135deg, var(--brand-primary), var(--brand-accent));
+            color: white;
+            text-transform: uppercase;
+            font-family: var(--font-heading);
+            font-size: 0.9rem;
+        }
+        .capacity-table tbody tr {
+            border-bottom: 1px solid var(--stroke);
+        }
+        .capacity-table tbody tr:nth-of-type(even) {
+            background-color: var(--bg-soft);
+        }
+        .capacity-table .new-capacity {
+            font-weight: 700;
+            color: var(--brand-primary);
+        }
+
+        .rules-container {
+            margin-top: var(--space-xl);
+            text-align: center;
+        }
+        #rules-toggle {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-xs);
+            font-size: 0.9rem;
+        }
+        #rules-toggle .material-symbols-outlined {
+            transition: transform var(--transition-fast);
+        }
+        #rules-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-out;
+            text-align: left;
+            background-color: var(--bg-soft);
+            border-radius: var(--border-radius-sm);
+            padding: 0 var(--space-md);
+            margin-top: var(--space-md);
+            font-size: 0.9rem;
+            line-height: 1.8;
+        }
+        #rules-content.visible {
+            max-height: 2000px; 
+            padding: var(--space-md);
+        }
+        #rules-content h4 { font-size: 1rem; margin-top: var(--space-md); margin-bottom: var(--space-xs); color: var(--text-strong); text-transform: uppercase; }
+        #rules-content ul { list-style-position: inside; padding-left: 0; }
+        
+        .rules-header-flex { 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: var(--space-md);
+            flex-wrap: wrap;
+        }
+
+        .disclaimer-text { 
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: var(--space-md);
+            border-top: 1px solid var(--stroke);
+            padding-top: var(--space-md);
+            text-align: left;
+            line-height: 1.5;
+        }
+
+        .site-footer {
+             padding: var(--space-sm) 0;
+             text-align: center;
+             font-size: 0.9rem;
+             color: var(--text-muted);
+             margin-top: auto; 
+             
+             display: flex;
+             justify-content: center;
+             align-items: center;
+        }
+        .site-footer p {
+            line-height: 1;
+            margin: 0;
+        }
+
+        #render-container {
+            position: absolute;
+            left: -9999px; 
+            top: 0;
+            background: white;
+            z-index: -1;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="header-container">
+            <a href="#" class="logo"><img src="https://cdn.prod.website-files.com/653ff55cffa885d43e1a7bfa/6672e8383dbaa6bd3e8e527c_logo-xerticaAi.png" alt="Logo Xertica.ai"></a>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <div class="calculator-card">
+                <h1>Calcule o Potencial de Economia de Horas na Saúde com IA</h1>
+                <p class="subtitle">Insira os volumes mensais de tarefas da sua equipe para quantificar o ganho de eficiência e a economia de tempo que a Inteligência Artificial pode gerar.</p>
+
+                <div id="calculator-inputs">
+                     <div class="input-grid" style="gap: var(--space-md);">
+                         <div class="input-group">
+                             <label for="client_name">Nome do Cliente</label>
+                             <input type="text" id="client_name" placeholder="Ex: Dr. João Silva">
+                         </div>
+                         <div class="input-group">
+                             <label for="client_company">Hospital / Clínica</label>
+                             <input type="text" id="client_company" placeholder="Ex: Hospital das Clínicas">
+                         </div>
+                          <div class="input-group">
+                             <label for="seller_name">Consultor Xertica.ai</label>
+                             <input type="text" id="seller_name" placeholder="Seu nome">
+                         </div>
+                     </div>
+
+                     <h2 class="form-title">Volume Mensal de Tarefas</h2>
+                     <!-- CAMPOS DE ENTRADA REDUZIDOS PARA 3 -->
+                     <div class="input-grid">
+                         <div class="input-group">
+                             <label for="atendimentos">Atendimentos ao Paciente</label>
+                             <p class="input-description">Agendamento de exames, consultas e tirar dúvidas.</p>
+                             <input type="number" id="atendimentos" placeholder="Ex: 5000" min="0">
+                         </div>
+                         <div class="input-group">
+                             <label for="prontuarios">Atualizações de Prontuário</label>
+                             <p class="input-description">Consultas/exames que exigem atualização manual (transcrição/resumo).</p>
+                             <input type="number" id="prontuarios" placeholder="Ex: 2000" min="0">
+                         </div>
+                         <div class="input-group">
+                             <label for="anonimizacoes">Anonimizações de Documentos</label>
+                             <p class="input-description">Para pesquisas clínicas e conformidade com LGPD.</p>
+                             <input type="number" id="anonimizacoes" placeholder="Ex: 300" min="0">
+                         </div>
+                         <!-- Campo de Pesquisas Removido -->
+                     </div>
+                     <button id="calculate-btn" class="btn-calculate">Gerar Relatório de Impacto</button>
+                </div>
+
+                <div id="results-section">
+                    <div class="results-header">
+                        <h2 id="results-title">Relatório de Impacto com IA</h2>
+                        <div class="export-buttons">
+                            <button id="save-png-btn" class="btn-export">
+                                <span class="material-symbols-outlined">image</span>
+                                Salvar como Imagem
+                            </button>
+                        </div>
+                    </div>
+                    <!-- GRID DE RESULTADOS AJUSTADO PARA 3 ITENS -->
+                    <div class="results-grid">
+                        <div class="result-item">
+                            <span class="value" id="horas-mes">0</span>
+                            <span class="label">Horas economizadas / Mês</span>
+                            <p class="description">Total de horas de trabalho que sua equipe economiza todo mês.</p>
+                        </div>
+                        <div class="result-item">
+                            <span class="value" id="horas-ano">0</span>
+                            <span class="label">Horas economizadas / Ano</span>
+                             <p class="description">Projeção anual da economia para atividades estratégicas.</p>
+                        </div>
+                        <div class="result-item">
+                            <span class="value" id="servidores">0</span>
+                            <span class="label">Profissionais realocados</span> 
+                             <p class="description">Equivalente à força de trabalho liberada de tarefas repetitivas.</p>
+                        </div>
+                         <div class="result-item">
+                            <span class="value" id="reducao-tempo">0%</span>
+                            <span class="label">Redução no tempo de execução</span>
+                             <p class="description">Percentual de redução no tempo médio para concluir as tarefas.</p>
+                        </div>
+                    </div>
+
+                    <!-- TABELA DE CAPACIDADE REDUZIDA PARA 3 ITENS -->
+                    <h3>Nova Capacidade Operacional</h3>
+                    <p class="subtitle" style="font-size: 1rem;">Com o tempo economizado, sua equipe poderia realizar muito mais. Veja a nova capacidade produtiva mensal:</p>
+                    <table class="capacity-table">
+                        <thead>
+                            <tr>
+                                <th>Tarefa</th>
+                                <th>Volume Mensal Atual</th>
+                                <th>Nova Capacidade com IA</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Atendimentos ao Paciente</td>
+                                <td id="table-atendimentos-atual">0</td>
+                                <td id="table-atendimentos-nova" class="new-capacity">∞</td>
+                            </tr>
+                            <tr>
+                                <td>Atualizações de Prontuário</td>
+                                <td id="table-prontuarios-atual">0</td>
+                                <td id="table-prontuarios-nova" class="new-capacity">0</td>
+                            </tr>
+                            <tr>
+                                <td>Anonimizações de Documentos</td>
+                                <td id="table-anonimizacoes-atual">0</td>
+                                <td id="table-anonimizacoes-nova" class="new-capacity">0</td>
+                            </tr>
+                            <!-- Linha de Pesquisas Removida -->
+                        </tbody>
+                    </table>
+
+                </div>
+
+                 <!-- SEÇÃO DE REGRAS REDUZIDA PARA 3 ITENS -->
+                 <div class="rules-container">
+                     <div class="rules-header-flex"> 
+                         <button id="rules-toggle">
+                             <span>Ver regras de cálculo</span>
+                             <span class="material-symbols-outlined">expand_more</span>
+                         </button>
+                         
+                         <button id="save-rules-png-btn" class="btn-export" style="display: none;">
+                             <span class="material-symbols-outlined">image</span>
+                             Salvar Regras
+                         </button>
+                     </div> 
+                     <div id="rules-content">
+                         <h4>1. PREMISSAS E CONSTANTES INTERNAS</h4>
+                         <p>Os cálculos são baseados em médias de mercado e na eficiência das ferramentas Xertica.ai.</p>
+                         <ul>
+                             <!-- Premissas de tempo atualizadas -->
+                             <li><b>TEMPOS MANUAIS (POR UNIDADE):</b> ATENDIMENTO (10 MIN), PRONTUÁRIO (15 MIN), ANONIMIZAÇÃO (20 MIN).</li>
+                             <li><b>TEMPOS COM IA (POR UNIDADE):</b> ATENDIMENTO (0 MIN, VIA CHATBOT), PRONTUÁRIO (3 MIN), ANONIMIZAÇÃO (1 MIN).</li>
+                              <li><b>CONSTANTES DE TRABALHO:</b> 252 DIAS ÚTEIS/ANO; 8 HORAS DE TRABALHO/DIA; 168 HORAS/SERVIDOR/MÊS.</li>
+                         </ul>
+                         <h4>2. CÁLCULOS DOS RESULTADOS PRINCIPAIS</h4>
+                         <p><b>A. TOTAL DE TEMPO GASTO:</b> SOMAMOS O TEMPO DAS 3 TAREFAS INSERIDAS, COMPARANDO O CENÁRIO MANUAL COM O CENÁRIO DE IA.</p>
+                         <p><b>B. HORAS ECONOMIZADAS (MÊS):</b> (TEMPO MANUAL TOTAL - TEMPO COM IA TOTAL) / 60.</p>
+                         <p><b>C. HORAS ECONOMIZADAS (ANO):</b> HORAS ECONOMIZADAS (MÊS) * 12.</p>
+                         <p><b>D. PROFISSIONAIS REALOCADOS:</b> HORAS ECONOMIZADAS (ANO) / (8 HORAS/DIA * 252 DIAS/ANO).</p>
+                         <p><b>E. REDUÇÃO NO TEMPO DE EXECUÇÃO (%):</b> (1 - (TEMPO COM IA TOTAL / TEMPO MANUAL TOTAL)) * 100.</p>
+                         <h4>3. CÁLCULO DA TABELA "NOVA CAPACIDADE"</h4>
+                         <p>Mostra quantas tarefas a mais sua equipe poderia fazer. Para cada tarefa: (QTD. ATUAL * TEMPO MANUAL) / TEMPO COM IA.</p>
+                     </div>
+                 </div>
+
+                 <div class="disclaimer-text">
+                     <p>*Esta é uma simulação baseada no tempo médio gasto manualmente para a tarefa versus o tempo médio com IA, podendo variar conforme o caso de uso e a complexidade da tarefa.</p>
+                 </div>
+
+            </div>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p>© 2024 Xertica.ai. Todos os direitos reservados.</p>
+    </footer>
+
+    <div id="render-container"></div>
+
+    <!-- SCRIPT ATUALIZADO (3 ITENS) -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const calculateBtn = document.getElementById('calculate-btn');
+            const resultsSection = document.getElementById('results-section');
+            const savePngBtn = document.getElementById('save-png-btn');
+            const rulesToggle = document.getElementById('rules-toggle');
+            const rulesContent = document.getElementById('rules-content');
+            const saveRulesPngBtn = document.getElementById('save-rules-png-btn'); 
+
+            // Definições de tempo REDUZIDAS (3 ITENS)
+            const temposManuais = { atendimento: 10, prontuario: 15, anonimizacao: 20 };
+            const temposIA = { atendimento: 0, prontuario: 3, anonimizacao: 1 };
+            const diasUteisAno = 252;
+            const horasTrabalhoDia = 8;
+            const horasTrabalhoMes = 168; 
+
+            calculateBtn.addEventListener('click', () => {
+                // Obter valores REDUZIDOS (3 ITENS)
+                const qtdAtendimentos = Number(document.getElementById('atendimentos').value) || 0;
+                const qtdProntuarios = Number(document.getElementById('prontuarios').value) || 0;
+                const qtdAnonimizacoes = Number(document.getElementById('anonimizacoes').value) || 0;
+                // const qtdPesquisas = 0; // Removido
+                const clientCompany = document.getElementById('client_company').value;
+
+                // Calcular tempos REDUZIDOS (3 ITENS)
+                const tempoManualTotal = (qtdAtendimentos * temposManuais.atendimento) + (qtdProntuarios * temposManuais.prontuario) + (qtdAnonimizacoes * temposManuais.anonimizacao);
+                const tempoIATotal = (qtdAtendimentos * temposIA.atendimento) + (qtdProntuarios * temposIA.prontuario) + (qtdAnonimizacoes * temposIA.anonimizacao);
+
+                // Calcular métricas (Mesma lógica)
+                const minutosEconomizados = tempoManualTotal - tempoIATotal;
+                const horasEconomizadasMes = minutosEconomizados / 60;
+                const horasEconomizadasAno = horasEconomizadasMes * 12;
+                const servidoresRealocados = horasEconomizadasMes / horasTrabalhoMes; 
+                const reducaoTempo = tempoManualTotal > 0 ? (1 - (tempoIATotal / tempoManualTotal)) * 100 : 0;
+
+                // Calcular nova capacidade REDUZIDA (3 ITENS)
+                const novaCapacidade = {
+                    atendimentos: temposIA.atendimento > 0 ? (qtdAtendimentos * temposManuais.atendimento) / temposIA.atendimento : Infinity,
+                    prontuarios: temposIA.prontuario > 0 ? (qtdProntuarios * temposManuais.prontuario) / temposIA.prontuario : Infinity,
+                    anonimizacoes: temposIA.anonimizacao > 0 ? (qtdAnonimizacoes * temposManuais.anonimizacao) / temposIA.anonimizacao : Infinity,
+                    // pesquisas removido
+                };
+                
+                const formatNumber = (num) => num.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+                const formatInt = (num) => Math.floor(num).toLocaleString('pt-BR');
+
+                // Atualizar UI - Resultados Principais
+                document.getElementById('results-title').textContent = clientCompany ? `Relatório de Impacto para ${clientCompany}`.toUpperCase() : 'Relatório de Impacto com IA'.toUpperCase();
+                document.getElementById('horas-mes').textContent = formatNumber(horasEconomizadasMes);
+                document.getElementById('horas-ano').textContent = formatNumber(horasEconomizadasAno);
+                document.getElementById('servidores').textContent = servidoresRealocados.toFixed(1).replace('.', ',');
+                document.getElementById('reducao-tempo').textContent = `${formatInt(reducaoTempo)}%`;
+                
+                // Atualizar UI - Tabela REDUZIDA (3 ITENS)
+                document.getElementById('table-atendimentos-atual').textContent = formatInt(qtdAtendimentos);
+                document.getElementById('table-atendimentos-nova').textContent = (novaCapacidade.atendimentos === Infinity) ? '∞ (AUTÔNOMO)' : formatInt(novaCapacidade.atendimentos);
+                document.getElementById('table-prontuarios-atual').textContent = formatInt(qtdProntuarios);
+                document.getElementById('table-prontuarios-nova').textContent = formatInt(novaCapacidade.prontuarios);
+                document.getElementById('table-anonimizacoes-atual').textContent = formatInt(qtdAnonimizacoes);
+                document.getElementById('table-anonimizacoes-nova').textContent = formatInt(novaCapacidade.anonimizacoes);
+                // linha pesquisas removida
+
+                resultsSection.style.display = 'block';
+                setTimeout(() => {
+                    resultsSection.style.opacity = '1';
+                    resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 10);
+            });
+            
+            // Gerar HTML do relatório para PNG (adaptado para 3 itens)
+            function generateReportHTML() {
+                const clientName = document.getElementById('client_name').value || 'Cliente';
+                const clientCompany = document.getElementById('client_company').value || 'Instituição';
+                const sellerName = document.getElementById('seller_name').value || 'Consultor Xertica.ai';
+                const reportDate = new Date().toLocaleDateString('pt-BR');
+                
+                const resultsClone = document.getElementById('results-section').cloneNode(true);
+                const exportButton = resultsClone.querySelector('.export-buttons');
+                if(exportButton) exportButton.remove();
+
+                 // Remove a linha extra da tabela no clone que vai para o PNG
+                const tableBody = resultsClone.querySelector('.capacity-table tbody');
+                if (tableBody && tableBody.rows.length > 3) { // Se tiver mais que 3 linhas
+                     tableBody.deleteRow(3); // Remove a 4ª linha (índice 3) que seria a de pesquisas
+                }
+
+
+                const reportHTML = `
+                    <div style="padding: 40px; font-family: 'Roboto', sans-serif; color: #393232; width: 8.5in; background: white;">
+                         <style>
+                            h1, h2, h3 { font-family: 'Space Mono', monospace; text-transform: uppercase; color: #1E1E1E; }
+                            .results-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 30px; } 
+                            .result-item { background-color: #F6F8FA; padding: 15px; border-radius: 8px; text-align: left; } 
+                            .result-item .value { display: block; font-family: 'Space Mono', monospace; font-size: 32px; font-weight: 700; background: linear-gradient(90deg, #FF00F3, #00C0FF); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 5px;}
+                            .result-item .label { display: block; font-size: 10px; font-weight: 700; text-transform: uppercase; margin-bottom: 8px;}
+                            .result-item .description { font-size: 11px; color: #393232; line-height: 1.4; }
+                            .capacity-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 15px; } 
+                            .capacity-table th, .capacity-table td { padding: 10px; border-bottom: 1px solid #E6E8EB; text-align: left;}
+                            .capacity-table thead tr { background: linear-gradient(135deg, #00C0FF, #FF00F3); color: white; font-family: 'Space Mono', monospace; } 
+                            .new-capacity { color: #00C0FF; font-weight: 700; }
+                            .subtitle { font-size: 1rem; margin-bottom: 15px; text-align: center; } 
+                         </style>
+                        <div style="text-align: center; margin-bottom: 30px;">
+                            <img src="https://cdn.prod.website-files.com/653ff55cffa885d43e1a7bfa/6672e8383dbaa6bd3e8e527c_logo-xerticaAi.png" alt="Logo Xertica.ai" style="height: 30px;" crossorigin="anonymous">
+                        </div>
+                        <div style="text-align: center; border-bottom: 1px solid #E6E8EB; padding-bottom: 20px; margin-bottom: 20px;">
+                            <h1 style="font-size: 20px; margin: 0 0 8px 0;">RELATÓRIO DE IMPACTO DE IA NA SAÚDE</h1>
+                            <p style="font-size: 14px; margin: 0;">Preparado para: <strong>${clientName} (${clientCompany})</strong></p>
+                            <p style="font-size: 12px; margin: 4px 0 0 0;">Consultor: ${sellerName} | Data: ${reportDate}</p>
+                        </div>
+                        <div>
+                            ${resultsClone.innerHTML}
+                        </div>
+                        
+                        <div style="font-size: 10px; color: #393232; margin-top: 20px; border-top: 1px solid #E6E8EB; padding-top: 15px; text-align: left; line-height: 1.5;">
+                            <p>*Esta é uma simulação baseada no tempo médio gasto manualmente para a tarefa versus o tempo médio com IA, podendo variar conforme o caso de uso e a complexidade da tarefa.</p>
+                        </div>
+                    </div>
+                `;
+                return reportHTML;
+            }
+            
+            savePngBtn.addEventListener('click', () => {
+                if (resultsSection.style.display === 'none') { console.warn('Gere um relatório antes de salvar.'); return; }
+                const clientCompany = document.getElementById('client_company').value || 'xertica_saude';
+                const renderContainer = document.getElementById('render-container');
+                renderContainer.innerHTML = generateReportHTML();
+                
+                const elementToCapture = renderContainer.firstElementChild;
+                
+                html2canvas(elementToCapture, { scale: 3, useCORS: true }).then(canvas => {
+                    const link = document.createElement('a');
+                    link.download = `relatorio_impacto_ia_saude_${clientCompany.replace(/\s+/g, '_')}.png`;
+                    link.href = canvas.toDataURL('image/png');
+                    link.click();
+                });
+            });
+
+             // Gerar HTML das Regras para PNG (adaptado para 3 itens)
+            function generateRulesHTML() {
+                const rulesClone = document.getElementById('rules-content').cloneNode(true);
+                rulesClone.style.padding = '0'; 
+                rulesClone.style.marginTop = '0';
+                
+                 // Remove a linha de 'Pesquisa' das regras no clone
+                 const listItems = rulesClone.querySelectorAll('ul li');
+                 if (listItems.length > 6) { // Verifica se há itens suficientes (2 listas com 3+ itens cada)
+                     listItems[2].remove(); // Remove o 3º item da lista TEMPOS MANUAIS
+                     listItems[5].remove(); // Remove o 3º item da lista TEMPOS COM IA (após a remoção anterior)
+                 }
+
+
+                const reportHTML = `
+                    <div style="padding: 40px; font-family: 'Roboto', sans-serif; color: #393232; width: 8.5in; background: white; text-align: left;">
+                         <style>
+                            h4 { font-family: 'Space Mono', monospace; font-size: 1rem; margin-top: 1.5rem; margin-bottom: 0.5rem; color: #1E1E1E; text-transform: uppercase; }
+                            p { font-size: 0.9rem; line-height: 1.8; margin: 0.5rem 0; }
+                            ul { list-style-position: inside; padding-left: 0; font-size: 0.9rem; line-height: 1.8; }
+                            li { margin-bottom: 0.5rem; }
+                            b { font-weight: 700; }
+                         </style>
+                        <div style="text-align: center; margin-bottom: 30px;">
+                            <img src="https://cdn.prod.website-files.com/653ff55cffa885d43e1a7bfa/6672e8383dbaa6bd3e8e527c_logo-xerticaAi.png" alt="Logo Xertica.ai" style="height: 30px;" crossorigin="anonymous">
+                            <h2 style="font-family: 'Space Mono', monospace; text-transform: uppercase; color: #1E1E1E; font-size: 20px; margin: 20px 0 0 0;">Regras de Cálculo da Simulação (Saúde)</h2>
+                        </div>
+                        <div>
+                            ${rulesClone.innerHTML}
+                        </div>
+                        
+                        <div style="font-size: 10px; color: #393232; margin-top: 20px; border-top: 1px solid #E6E8EB; padding-top: 15px; text-align: left; line-height: 1.5;">
+                            <p>*Esta é uma simulação baseada no tempo médio gasto manualmente para a tarefa versus o tempo médio com IA, podendo variar conforme o caso de uso e a complexidade da tarefa.</p>
+                        </div>
+                    </div>
+                `;
+                return reportHTML;
+            }
+
+            saveRulesPngBtn.addEventListener('click', () => {
+                const renderContainer = document.getElementById('render-container');
+                renderContainer.innerHTML = generateRulesHTML();
+                
+                const elementToCapture = renderContainer.firstElementChild;
+                
+                html2canvas(elementToCapture, { scale: 3, useCORS: true }).then(canvas => {
+                    const link = document.createElement('a');
+                    link.download = `regras_calculo_impacto_ia_saude.png`;
+                    link.href = canvas.toDataURL('image/png');
+                    link.click();
+                });
+            });
+
+            rulesToggle.addEventListener('click', () => {
+                rulesContent.classList.toggle('visible');
+                const icon = rulesToggle.querySelector('.material-symbols-outlined');
+                const isVisible = rulesContent.classList.contains('visible');
+                icon.textContent = isVisible ? 'expand_less' : 'expand_more';
+                icon.style.transform = isVisible ? 'rotate(180deg)' : 'rotate(0deg)';
+                rulesToggle.querySelector('span').textContent = isVisible ? 'OCULTAR REGRAS DE CÁLCULO' : 'VER REGRAS DE CÁLCULO';
+                saveRulesPngBtn.style.display = isVisible ? 'inline-flex' : 'none'; 
+            });
+        });
+    </script>
+</body>
+</html>
